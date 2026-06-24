@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# Generated output (videos & audio)
+output/
+
+# Remotion
+remotion/node_modules/
+remotion/.cache/
+
+# Playwright debug artifacts
+.playwright-mcp/
+
+# Screenshot debug images
+*.png
+
+# Temporary Remotion props files
+output/*.props.json
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StickMan Explainer</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0d0d1a;
+      color: #e0e0e0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      color: #50c8ff;
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      color: #666;
+      font-size: 0.95rem;
+      margin-bottom: 40px;
+    }
+
+    .card {
+      background: #161625;
+      border: 1px solid #2a2a4a;
+      border-radius: 16px;
+      padding: 32px;
+      width: 100%;
+      max-width: 680px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: #888;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: #0d0d1a;
+      border: 1px solid #2a2a4a;
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      color: #e0e0e0;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: #50c8ff;
+    }
+
+    button#generate-btn {
+      background: #50c8ff;
+      color: #0d0d1a;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 28px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    button#generate-btn:hover { background: #30b0ef; }
+    button#generate-btn:active { transform: scale(0.97); }
+    button#generate-btn:disabled { background: #2a4a5a; color: #456; cursor: not-allowed; }
+
+    .voice-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .voice-btn {
+      background: #0d0d1a;
+      border: 1px solid #2a2a4a;
+      border-radius: 10px;
+      padding: 10px 16px;
+      color: #aaa;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .voice-btn:hover { border-color: #50c8ff44; color: #ccc; }
+
+    .voice-btn.selected {
+      border-color: #50c8ff;
+      background: #0d1a2a;
+      color: #e0e0e0;
+    }
+
+    .voice-btn .vname { font-weight: 600; font-size: 0.88rem; }
+    .voice-btn .vtag  { font-size: 0.72rem; color: #556; }
+
+    .steps {
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: #0d0d1a;
+      border: 1px solid #1e1e38;
+      color: #555;
+      font-size: 0.92rem;
+      transition: all 0.3s;
+    }
+
+    .step.active {
+      border-color: #50c8ff;
+      color: #e0e0e0;
+      background: #0d1a2a;
+    }
+
+    .step.done {
+      border-color: #30d080;
+      color: #30d080;
+      background: #0d1a15;
+    }
+
+    .step.error {
+      border-color: #ff5050;
+      color: #ff5050;
+      background: #1a0d0d;
+    }
+
+    .step-icon {
+      font-size: 1.1rem;
+      width: 24px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2px solid #50c8ff44;
+      border-top-color: #50c8ff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .result {
+      margin-top: 28px;
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .result.visible { display: flex; }
+
+    video {
+      width: 100%;
+      max-width: 320px;
+      border-radius: 12px;
+      border: 1px solid #2a2a4a;
+      align-self: center;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid #50c8ff;
+      color: #50c8ff;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.2s;
+    }
+
+    .btn-secondary:hover { background: #50c8ff22; }
+
+    .script-preview {
+      margin-top: 20px;
+      background: #0a0a18;
+      border: 1px solid #1e1e38;
+      border-radius: 10px;
+      padding: 16px;
+      font-size: 0.82rem;
+      color: #888;
+      max-height: 200px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .script-preview.visible { display: block; }
+
+    .scene-item {
+      border-bottom: 1px solid #1a1a30;
+      padding: 8px 0;
+    }
+    .scene-item:last-child { border-bottom: none; }
+    .scene-num { color: #50c8ff; font-weight: 600; margin-right: 6px; }
+    .scene-action { color: #ffc850; font-size: 0.78rem; margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <h1>StickMan Explainer</h1>
+  <p class="subtitle">Type a technical concept — get a YouTube Short</p>
+
+  <div class="card">
+    <label for="topic-input">Technical Concept</label>
+    <div class="input-row">
+      <input type="text" id="topic-input" placeholder="e.g. binary search, TCP handshake, recursion..." />
+      <button id="generate-btn" onclick="generate()">Generate</button>
+    </div>
+
+    <label style="margin-top:20px;">Narrator Voice</label>
+    <div class="voice-row" id="voice-row">
+      <button class="voice-btn selected" data-voice="en-US-AndrewNeural" onclick="selectVoice(this)">
+        <span class="vname">Andrew</span>
+        <span class="vtag">US · Male · Energetic</span>
+      </button>
+      <button class="voice-btn" data-voice="en-US-GuyNeural" onclick="selectVoice(this)">
+        <span class="vname">Guy</span>
+        <span class="vtag">US · Male · Neutral</span>
+      </button>
+      <button class="voice-btn" data-voice="en-US-BrianNeural" onclick="selectVoice(this)">
+        <span class="vname">Brian</span>
+        <span class="vtag">US · Male · Deep</span>
+      </button>
+      <button class="voice-btn" data-voice="en-US-JennyNeural" onclick="selectVoice(this)">
+        <span class="vname">Jenny</span>
+        <span class="vtag">US · Female · Friendly</span>
+      </button>
+      <button class="voice-btn" data-voice="en-US-AriaNeural" onclick="selectVoice(this)">
+        <span class="vname">Aria</span>
+        <span class="vtag">US · Female · Natural</span>
+      </button>
+      <button class="voice-btn" data-voice="en-GB-RyanNeural" onclick="selectVoice(this)">
+        <span class="vname">Ryan</span>
+        <span class="vtag">UK · Male · British</span>
+      </button>
+    </div>
+
+    <div class="steps" id="steps" style="display:none;">
+      <div class="step" id="step-script">
+        <span class="step-icon" id="icon-script">○</span>
+        <span id="text-script">Generate script with Claude</span>
+      </div>
+      <div class="step" id="step-tts">
+        <span class="step-icon" id="icon-tts">○</span>
+        <span id="text-tts">Synthesize narration</span>
+      </div>
+      <div class="step" id="step-render">
+        <span class="step-icon" id="icon-render">○</span>
+        <span id="text-render">Render animation frames</span>
+      </div>
+      <div class="step" id="step-encode">
+        <span class="step-icon" id="icon-encode">○</span>
+        <span id="text-encode">Encode video</span>
+      </div>
+    </div>
+
+    <div class="script-preview" id="script-preview"></div>
+
+    <div class="result" id="result">
+      <video id="preview-video" controls></video>
+      <div class="result-actions">
+        <a id="download-link" class="btn-secondary" download>Download MP4</a>
+        <button class="btn-secondary" onclick="resetUI()">Generate Another</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let ws = null;
+    const STEPS = ['script', 'tts', 'render', 'encode'];
+
+    function selectVoice(btn) {
+      document.querySelectorAll('.voice-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    }
+
+    function selectedVoice() {
+      const sel = document.querySelector('.voice-btn.selected');
+      return sel ? sel.dataset.voice : 'en-US-AndrewNeural';
+    }
+
+    function setStep(step, state) {
+      const el = document.getElementById(`step-${step}`);
+      const icon = document.getElementById(`icon-${step}`);
+      el.className = `step ${state}`;
+      if (state === 'active') icon.innerHTML = '<span class="spinner"></span>';
+      else if (state === 'done') icon.textContent = '✓';
+      else if (state === 'error') icon.textContent = '✗';
+      else icon.textContent = '○';
+    }
+
+    function generate() {
+      const topic = document.getElementById('topic-input').value.trim();
+      if (!topic) return;
+
+      document.getElementById('generate-btn').disabled = true;
+      document.getElementById('steps').style.display = 'flex';
+      document.getElementById('result').classList.remove('visible');
+      document.getElementById('script-preview').classList.remove('visible');
+      STEPS.forEach(s => setStep(s, ''));
+
+      ws = new WebSocket(`ws://${location.host}/ws/generate`);
+
+      ws.onopen = () => ws.send(JSON.stringify({ topic, voice: selectedVoice() }));
+
+      ws.onmessage = (e) => {
+        const msg = JSON.parse(e.data);
+
+        if (msg.type === 'progress') {
+          const step = msg.step;
+          STEPS.forEach(s => {
+            const idx = STEPS.indexOf(s);
+            const cur = STEPS.indexOf(step);
+            if (idx < cur) setStep(s, 'done');
+            else if (idx === cur) setStep(s, 'active');
+          });
+        }
+
+        if (msg.type === 'script') {
+          const scenes = msg.data.scenes || [];
+          const preview = document.getElementById('script-preview');
+          preview.innerHTML = scenes.map((s, i) =>
+            `<div class="scene-item">
+              <span class="scene-num">Scene ${i+1}</span>
+              "${s.narration}"
+              <span class="scene-action">[${s.stick_man_action}]</span>
+            </div>`
+          ).join('');
+          preview.classList.add('visible');
+        }
+
+        if (msg.type === 'done') {
+          STEPS.forEach(s => setStep(s, 'done'));
+          const video = document.getElementById('preview-video');
+          video.src = msg.video_url;
+          document.getElementById('download-link').href = msg.video_url;
+          document.getElementById('result').classList.add('visible');
+          document.getElementById('generate-btn').disabled = false;
+        }
+
+        if (msg.type === 'error') {
+          const activeStep = STEPS.find(s =>
+            document.getElementById(`step-${s}`).classList.contains('active')
+          ) || 'script';
+          setStep(activeStep, 'error');
+          document.getElementById(`text-${activeStep}`).textContent = msg.message;
+          document.getElementById('generate-btn').disabled = false;
+        }
+      };
+
+      ws.onerror = () => {
+        document.getElementById('generate-btn').disabled = false;
+      };
+    }
+
+    function resetUI() {
+      document.getElementById('steps').style.display = 'none';
+      document.getElementById('result').classList.remove('visible');
+      document.getElementById('script-preview').classList.remove('visible');
+      document.getElementById('topic-input').value = '';
+      document.getElementById('topic-input').focus();
+    }
+
+    document.getElementById('topic-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') generate();
+    });
+  </script>
+</body>
+</html>
